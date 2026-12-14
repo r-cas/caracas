@@ -151,7 +151,7 @@ test_that("taylor", {
   f <- cos(x)
   ft_with_O <- taylor(f, x0 = 0, n = 4+1)
   
-  expect_equal(as.character(ft_with_O), "1 - x^2/2 + x^4/24 + O(x^5.0)")
+  expect_equal(as.character(ft_with_O), "1 - x^2/2 + x^4/24 + O(x^5)")
   
   ft <- ft_with_O %>% drop_remainder()
   expect_equal(as.character(ft), "x^4/24 - x^2/2 + 1")

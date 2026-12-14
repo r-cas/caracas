@@ -1,4 +1,6 @@
-#' Do linear algebra operation
+#' @title Do linear algebra operation
+#'
+#' @description Do linear algebra operation
 #' 
 #' @param x A matrix for which a property is requested
 #' @param slot The property requested
@@ -226,7 +228,7 @@ finalise_rref <- function(vals) {
 #' Performs various linear algebra operations like finding the inverse, 
 #' the QR decomposition, the eigenvectors and the eigenvalues.
 #' 
-#' @param x,x2 A matrix for which a property is requested.
+#' @param A A matrix for which a property is requested.
 #' @param matrix When relevant should a matrix be returned.
 #' @param ... Auxillary arguments.
 #' 
@@ -244,9 +246,9 @@ finalise_rref <- function(vals) {
 #'   eigenvec(A)
 #'   inv(A)
 #'   det(A)
-#'   rowspace(A)
-#'   columnspace(A)
-#'   nullspace(A)
+#'   #rowspace(A)
+#'   #columnspace(A)
+#'   #nullspace(A)
 #'   
 #'   ## Matrix inversion:
 #'   d <- 3
@@ -274,99 +276,10 @@ finalise_rref <- function(vals) {
 #' @return Returns the requested property of a matrix.
 #' 
 #' @concept linalg
-#' @name linalg
+#' @name lin_alg_advanced
 NULL
 
-#' @rdname linalg
-#' @export
-columnspace <- function(x, matrix=TRUE) {
-    out <- do_la(x, "columnspace")
-    if (matrix)
-        return(do.call(cbind, out))
-    else 
-        return(out)
-}
-
-#' @rdname linalg
-#' @export
-nullspace <- function(x, matrix=TRUE) {
-    out <- do_la(x, "nullspace")
-    if (matrix)
-        return(do.call(cbind, out))
-    else 
-        return(out)
-}
-
-#' @rdname linalg
-#' @export
-rowspace <- function(x, matrix=TRUE) {
-    # out <- do_la(x, "rowspace")
-    # if (matrix)
-    #     return(t(do.call(rbind, out)))
-    # else 
-    #     return(out)
-    columnspace(t(x), matrix=matrix)
-}
-
-
-
-
-#' @rdname linalg
-#' @export
-orthcompspace <- function(x, x2=NULL){
-  ensure_sympy()
-  stopifnot_symbol(x)
-  stopifnot_matrix(x)
-  if (!is.null(x2)) {
-    stopifnot_symbol(x2)
-    stopifnot_matrix(x2)
-  }
-
-  NS <- nullspace(t(x))
-  if (is.null(x2))
-    return(NS)
-  else {
-    return(intersectionspace(NS, x2))
-  }
-}
-
-#' @rdname linalg
-#' @export
-intersectionspace <- function(x, x2){
-  ensure_sympy()
-  stopifnot_symbol(x)
-  stopifnot_matrix(x)
-  if (!is.null(x2)) {
-    stopifnot_symbol(x2)
-    stopifnot_matrix(x2)
-  }
-  A <- cbind(x, -x2)
-  N <- nullspace(A)
-  S1 <- N[1:ncol(x),]
-  W = x %*% S1
-  
-  aa <- colSums_(W^2) |> as_character()
-  bb <- c(aa != 0)
-  if (any(bb)) {
-    W[, which(bb)]
-  } else {
-    NULL
-  }
-}
-
-#' @rdname linalg
-#' @export
-leftnullspace <- function(x) {
-  ensure_sympy()
-  stopifnot_symbol(x)
-  stopifnot_matrix(x)
-  orthcompspace(columnspace(x))
-}
-
-
-
-
-#' @rdname linalg
+#' @rdname lin_alg_advanced
 #' @export
 singular_values <- function(x) {
     return(do_la(x, "singular_values"))
@@ -374,7 +287,7 @@ singular_values <- function(x) {
 
 
 
-#' @rdname linalg
+#' @rdname lin_alg_advanced
 #' @param method The default works by Gaussian elimination.  
 #'     Alternatives are $LU$ decomposition (`lu`), the cofactor
 #'     method (`cf`), cholesky (`ch`), qr (`qr`), adjugate (`adj`), ldl (`ldl`), block (`block`) and `Ryacas` (`yac`).
@@ -421,19 +334,19 @@ inv_yac <- function(x) {
 }
 
 
-#' @rdname linalg
+#' @rdname lin_alg_advanced
 #' @export
 eigenval <- function(x) {
     return(do_la(x, "eigenvals"))
 }
 
-#' @rdname linalg
+#' @rdname lin_alg_advanced
 #' @export
 eigenvec <- function(x) {
     return(do_la(x, "eigenvects"))
 }
 
-#' @rdname linalg
+#' @rdname lin_alg_advanced
 #' @export
 eigen_ <- function(x){
   z <- eigenvec(x)
@@ -451,14 +364,14 @@ eigen_ <- function(x){
 
 
 
-#' @rdname linalg
+#' @rdname lin_alg_advanced
 #' @export
 GramSchmidt <- function(x) {
     return(do_la(x, "GramSchmidt"))
 }
 
 
-#' @rdname linalg
+#' @rdname lin_alg_advanced
 #' @export
 pinv <- function(x) {
     return(do_la(x, "pinv"))
@@ -466,7 +379,7 @@ pinv <- function(x) {
 
 
 
-#' @rdname linalg
+#' @rdname lin_alg_advanced
 #' @export
 QRdecomposition <- function(x) {
     return(do_la(x, "QR"))
@@ -475,7 +388,7 @@ QRdecomposition <- function(x) {
 #' @importFrom Matrix qr
 #' @method qr caracas_symbol
 #' @export
-#' @rdname linalg
+#' @rdname lin_alg_advanced
 setMethod(
   "qr",
   signature(x = "caracas_symbol"),
@@ -491,7 +404,7 @@ setMethod(
 #' @importFrom Matrix chol
 #' @method chol caracas_symbol
 #' @export
-#' @rdname linalg
+#' @rdname lin_alg_advanced
 setMethod(
   "chol",
   signature(x = "caracas_symbol"),
@@ -506,7 +419,7 @@ setMethod(
 
 
 ## #' @importFrom Matrix chol
-## #' @rdname linalg
+## #' @rdname lin_alg_advanced
 ## #' @export
 ## chol.caracas_symbol <- function(x, ...) {
 ##     print(x)
@@ -520,7 +433,7 @@ setOldClass("QRdecomposition")
 #' @param qr A QRdecomposition object.
 #' @method qr caracas_symbol
 #' @export
-#' @rdname linalg
+#' @rdname lin_alg_advanced
 setMethod(
   "qr.Q",
   signature(qr = "QRdecomposition"),
@@ -532,7 +445,7 @@ setMethod(
 #' @importFrom Matrix qr.R
 #' @method qr caracas_symbol
 #' @export
-#' @rdname linalg
+#' @rdname lin_alg_advanced
 setMethod(
   "qr.R",
   signature(qr = "QRdecomposition"),
@@ -547,7 +460,7 @@ setMethod(
 ## #' @method x caracas_symbol
 ## #' @param logarithm logical.
 ## #' @export
-## #' @rdname linalg
+## #' @rdname lin_alg_advanced
 ## setMethod(
 ##   "determinant",
 ##   signature(x = "caracas_symbol", logarithm="ANY"),
@@ -577,9 +490,8 @@ setMethod(
 #' @name determinant-caracas
 #' @rdname determinant-caracas
 #'
-#' @aliases
-#' determinant,caracas_symbol,logical-method
-#' determinant,caracas_symbol,missing-method
+#' @aliases determinant,caracas_symbol,logical-method
+#' @aliases determinant,caracas_symbol,missing-method
 #'
 #' @concept caracas_symbol
 NULL
@@ -617,7 +529,7 @@ setMethod(
 ## #' @method x caracas_symbol
 ## #' @param logarithm logical.
 ## #' @export
-## #' @rdname linalg
+## #' @rdname lin_alg_advanced
 ## #' @importFrom Matrix determinant
 ## #' @export
 ## setMethod(
@@ -660,21 +572,21 @@ setMethod(
 
 
 
-#' @rdname linalg
+#' @rdname lin_alg_advanced
 #' @export
 LUdecomposition <- function(x) {
     return(do_la(x, "LU"))
 }
 
 
-#' @rdname linalg
+#' @rdname lin_alg_advanced
 #' @export
 svd_ <- function(x, ...) {
   return(do_la(x, "singular_value_decomposition", ...))
 }
 
 
-#' @rdname linalg
+#' @rdname lin_alg_advanced
 #' @export
 det <- function(x, ...) {
     UseMethod("det")
@@ -691,7 +603,7 @@ det.caracas_symbol <- function(x, ...) {
 }
 
 
-#' @rdname linalg
+#' @rdname lin_alg_advanced
 #' @export
 det_ <- function(x, ...) {
     ensure_sympy()
@@ -705,7 +617,7 @@ det_ <- function(x, ...) {
 
 
 
-#' @rdname linalg
+#' @rdname lin_alg_advanced
 #' @export
 trace_ <- function(x) {
     ensure_sympy()
@@ -774,7 +686,7 @@ setOldClass("caracas_symbol")
 #' kronecker(X3, Y)
 #' }
 #'
-#' @concept linalg
+#' @concept lin_alg_advanced
 #' @export
 setMethod(
   "kronecker", 

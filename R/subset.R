@@ -23,6 +23,7 @@
   ensure_sympy()
   stopifnot_symbol(x)
   stopifnot_matrix(x)
+
   
   ## if (!symbol_is_matrix(x)) {
   ##   stop("'x' must be a matrix")
@@ -40,9 +41,7 @@
   # A[1:2, 2]
   # A[2, drop = FALSE]
   xmat <- convert_to_r_mat(x)
-  
-  
-  
+    
   n_args_without_drop <- nargs()
   arg_names <- names(as.list(match.call()))
   if ("drop" %in% arg_names) {
@@ -90,7 +89,8 @@
   ensure_sympy()
   stopifnot_symbol(x)
   stopifnot_matrix(x)
-  
+
+## print("HEJ\n")  
   if (!inherits(x, "caracas_symbol")) {
     stop(paste0("'x' ", TXT_NOT_CARACAS_SYMBOL))
   }
@@ -100,23 +100,90 @@
     stop("'x' must be a matrix")
   }
   
-  xmat <- convert_to_r_mat(x)
+  x.char <- convert_to_r_mat(x)
+  ## x.char
+
+  ## print(x)
+  ## x.char <<- x.char
+
 
   if (inherits(value, "caracas_symbol")) {
-    if (symbol_is_matrix(value)) {
-      value <- convert_to_r_mat(value)
-    } else {
-      value <- as.character(value)
-    }
+      if (symbol_is_matrix(value)) {
+          value.chr <- convert_to_r_mat(value)
+      } else {
+          value.chr <- as.character(value)
+      }
+  } else {
+      value.chr <- as.character(value)
   }
   
-  xmat_mod <- if (missing(j)) {
-    base::`[<-`(xmat, i, ..., value = value)
-  } else {
-    base::`[<-`(xmat, i, j, ..., value = value)
-  }
 
-  y <- as_sym(xmat_mod)
+  
+
+  ## print(x.char)
+  ## print(value.chr)
+  ## dim(value.chr) <- NULL
+  ## print(value.chr)
+  ## ll <<- list(x.char=x.char, value.char=value.chr)
+  
+ 
+  ## x.char_mod <- if (nargs() == 4L)
+  ##               {
+  ##                   cat("case1\n")
+  ##                   ##base::`[<-`(x.char, i, , value = value.chr)
+  ##                   x.char[i, ] <- c(value.chr)
+  ##               } else {
+  ##                   cat("case2\n")                    
+  ##                   x.char[i, j] <- value.chr                    
+  ##                   ## base::`[<-`(x.char, i, j, ..., value = value.chr)
+  ##               }
+
+  ## print(match.call())
+  ## cat("nargs: ", nargs(), "\n")
+  ## cat("replace: ", value.chr, "\n")
+  
+  x.char_mod <- if (nargs() == 3) {  ## FIXME
+                    ## cat("case 3\n")
+                    base::`[<-`(x.char, i, value = c(value.chr))
+                } else if (nargs() == 4L) {  ## FIXME
+                    ## cat("case 4\n")
+                    base::`[<-`(x.char, i, j, value = c(value.chr))
+                } else {
+                    ## cat("case +4\n")
+                    base::`[<-`(x.char, i, j, value = c(value.chr))
+                }
+
+## print(x.char_mod)
+  
+  # x.char_mod <- if (missing(j)) {
+  #   base::`[<-`(x.char, i, ..., value = value.chr)
+  # } else {
+  #   base::`[<-`(x.char, i, j, ..., value = value.chr)
+  # }
+
+  ## x.char_mod <- if (nargs() == 3L)
+  ##               {
+  ##                   base::`[<-`(x.char, i, , value = value.chr)
+  ##               } else {
+  ##                   base::`[<-`(x.char, i, j, ..., value = value.chr)
+  ##               }
+  
+  # x.char_mod <- if (missing(j)) {
+  #   base::`[<-`(x.char, i, , ..., value = value.chr)
+  # } else {
+  #   base::`[<-`(x.char, i, j, ..., value = value.chr)
+  # }
+   
+#  x.char_mod <- base::`[<-`(x.char, i, ... , value = value.chr)
+  
+  
+  ## ww <<- list(x.char_mod=x.char_mod)
+  ## print(ww)
+  
+      y <- as_sym(x.char_mod)
+
+
+
   return(y)
 }
 

@@ -25,35 +25,55 @@ Perform symbolic substitution in a \code{caracas_symbol} object.
 }
 \details{
 Two calling styles are supported:
-\enumerate{
-\item \strong{Mapping as a named list:} Supply \code{nms} as a named list and omit \code{vls}.
-Names are the symbols to be replaced; list elements are the replacement values.
-\item \strong{Parallel vectors:} Supply both \code{nms} and \code{vls} of the same length.
+\itemize{
+\item Mapping as a named list: Supply \code{nms} as a named
+list and omit \code{vls}.  Names are the symbols to be
+replaced; list elements are the replacement values.
+\item Parallel vectors: Supply both \code{nms} and
+\code{vls} of the same length.
 }
 
-Replacements may be numbers, character strings, \code{caracas_symbol} objects,
-or other objects that \pkg{caracas} can convert to SymPy.
-
-If the same symbol is provided more than once, the result depends on evaluation order
-in the backend and should be considered undefined.
+Replacements may be numbers, character strings,
+\code{caracas_symbol} objects, or other objects that \pkg{caracas}
+can convert to SymPy. If the same symbol is provided more than
+once, the result depends on evaluation order in the backend and
+should be considered undefined.
 }
 \examples{
 if (has_sympy()) {
-  x <- symbol("x")
-  e <- 2*x^2
-  e
+  def_sym(x, y)
+  e <- (x + 1)^2 + y
 
-  subs(e, "x", "2")
   subs(e, x, 2)
-  subs(e, list(x = 2))
+  subs(e, "x", 22)
+  subs(e, list(x = 2, y = 2*y))
 
   A <- matrix_sym(2, 2, "a")
   B <- matrix_sym(2, 2, "b")
   e2 <- A \%*\% A
+  e2
+
+  ## whole matrix
   subs(e2, A, B)
+
+  ## One element
+  e2[1,1] <-  subs(e2[1,1], A, B)
+
+  ## One row 
+  v <- subs(e2[2,], A, B)
+  
+  e2[2,] <- v ## FIXME does not work
+
+
+e2[2,] <- as_character_matrix(v) ## FIXME does not work
+
+  ## alternative
+  for (j in 1:ncol(e2))
+    e2[2,j] <- v[j]
+
+ e2.chr <- as_character_matrix(e2)
+ e2.chr[1,] <- as_character_matrix(v)
+ as_sym(e2.chr)
 }
-
-
-
 }
 \concept{caracas_symbol}

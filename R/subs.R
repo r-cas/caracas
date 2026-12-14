@@ -14,40 +14,59 @@
 #' }
 #' @param vls Replacement values (only used when \code{nms} is not a named list).
 #'
-#' @details
-#' Two calling styles are supported:
-#' \enumerate{
-#' \item \strong{Mapping as a named list:} Supply \code{nms} as a named list and omit \code{vls}.
-#'       Names are the symbols to be replaced; list elements are the replacement values.
-#' \item \strong{Parallel vectors:} Supply both \code{nms} and \code{vls} of the same length.
-#' }
+#' @details Two calling styles are supported:
+#' 
+#'  * Mapping as a named list: Supply \code{nms} as a named
+#'     list and omit \code{vls}.  Names are the symbols to be
+#'     replaced; list elements are the replacement values.  
+#'  * Parallel vectors: Supply both \code{nms} and
+#'     \code{vls} of the same length.
+#' 
 #'
-#' Replacements may be numbers, character strings, \code{caracas_symbol} objects,
-#' or other objects that \pkg{caracas} can convert to SymPy.
-#'
-#' If the same symbol is provided more than once, the result depends on evaluation order
-#' in the backend and should be considered undefined.
+#' Replacements may be numbers, character strings,
+#' \code{caracas_symbol} objects, or other objects that \pkg{caracas}
+#' can convert to SymPy. If the same symbol is provided more than
+#' once, the result depends on evaluation order in the backend and
+#' should be considered undefined.
 #'
 #' @return A \code{caracas_symbol} object with substitutions applied.
 #'
 #' @examples
 #' if (has_sympy()) {
-#'   x <- symbol("x")
-#'   e <- 2*x^2
-#'   e
+#'   def_sym(x, y)
+#'   e <- (x + 1)^2 + y
 #'
-#'   subs(e, "x", "2")
 #'   subs(e, x, 2)
-#'   subs(e, list(x = 2))
-#'
+#'   subs(e, "x", 22)
+#'   subs(e, list(x = 2, y = 2*y))
+#' 
 #'   A <- matrix_sym(2, 2, "a")
 #'   B <- matrix_sym(2, 2, "b")
 #'   e2 <- A %*% A
+#'   e2
+#'
+#'   ## whole matrix
 #'   subs(e2, A, B)
-#' }
+#'
+#'   ## One element
+#'   e2[1,1] <-  subs(e2[1,1], A, B)
+#'
+#'   ## One row 
+#'   v <- subs(e2[2,], A, B)
+#'   
+#'   e2[2,] <- v ## FIXME does not work
 #'
 #'
+#' e2[2,] <- as_character_matrix(v) ## FIXME does not work
 #'
+#'   ## alternative
+#'   for (j in 1:ncol(e2))
+#'     e2[2,j] <- v[j]
+#'
+#'  e2.chr <- as_character_matrix(e2)
+#'  e2.chr[1,] <- as_character_matrix(v)
+#'  as_sym(e2.chr)
+#'}
 
 #' @concept caracas_symbol
 #' 
@@ -84,6 +103,8 @@ subs <- function(sym, nms, vls) {
 
 
 
+
+
 #' Substitute symbols (expression interface)
 #'
 #' Convenience wrapper for symbolic substitution in \code{caracas_symbol} objects.
@@ -97,19 +118,21 @@ subs <- function(sym, nms, vls) {
 #'
 #' @examples
 #' if (has_sympy()) {
-#'   x <- symbol("x"); y <- symbol("y")
+#'   def_sym(x, y)
+#'   #x <- symbol("x")
+#'   #y <- symbol("y")
 #'   e <- (x + 1)^2 + y
 #'
 #'   # Named arguments:
-#'   subs_expr(e, x = 2)
-#'
-#'   # Named list:
+#'   subs_expr(e, x, 2)
+#'   subs_expr(e, list(x = 2))
 #'   subs_expr(e, list(x = 2, y = 10))
 #'
-#'   # Works with matrices too:
-#'   A <- matrix_sym(2, 2, "a")
-#'   B <- matrix_sym(2, 2, "b")
-#'   subs_expr(A %*% A, A = B)
+## '   # Works with matrices too:
+## '   A <- matrix_sym(2, 2, "a")
+## '   B <- matrix_sym(2, 2, "b")
+## '   subs_expr(A %*% A, A, B)
+## '   subs_expr(A %*% A, list(A = B))
 #' }
 #'
 #' @concept caracas_symbol
@@ -174,69 +197,7 @@ subs_expr <- function(sym, old, new) {
 
 
 
-## ' Substitute into an expression (expression-friendly)
-## '
-## ' Convenience wrapper around \code{\link{subs}} for the common workflow:
-## ' start from an expression, provide a mapping of symbol names to values,
-## ' and obtain the substituted symbolic expression.
-## '
-## ' @param expr An expression (typically a \code{caracas_symbol}) in which symbols are substituted.
-## '
-## ' @param ... Substitution specification. You can use either:
-## '
-## ' \itemize{
-## '   \item named arguments, e.g. \code{subs_expr(expr, x = 2, y = 3)}, or
-## '   \item a single named list, e.g. \code{subs_expr(expr, list(x = 2, y = 3))}.
-## ' }
-## ' @param .env Optional environment used to look up values when using named arguments
-## '        that evaluate to objects (advanced usage). Default is \code{parent.frame()}.
-## '
-## ' @details
-## ' \code{subs_expr()} is intended as a user-facing convenience function.
-## ' Compared to \code{\link{subs}}, it focuses on a lightweight interface where
-## ' replacements are given as a mapping from names to values.
-## '
-## ' The function does \emph{symbolic} substitution; it does not necessarily evaluate
-## ' the full expression numerically unless the backend simplifies to a numeric result.
-## #'
-
-
-## #' @concept caracas_symbol
-## #' @export
-## subs <- function(sym, nms, vls = NULL, ...) {
-##   # implementation...
-## }
-
-
-## #' Substitute symbol for value
-## #' 
-## #' @param sym Expression
-## #' @param nms Names of symbols (see Details)
-## #' @param vls Values that `nms` is substituted with (see Details)
-## #' 
-## #' @details Two different ways to call this function is supported:
-## #' 1) Supplying `nms` as a named list and omitting `vls`. 
-## #'    If two components have the same name, the behaviour is undefined.
-## #' 2) Supplying both `nms` and `vls`
-## #' See Examples.
-## #' 
-## #' @examples 
-## #' if (has_sympy()) {
-## #'    x <- symbol('x')
-## #'    e <- 2*x^2
-## #'    e
-## #'    subs(e, "x", "2")
-## #'    subs(e, x, 2)
-## #'    subs(e, list(x = 2))
-## #'    
-## #'    A <- matrix_sym(2, 2, "a")
-## #'    B <- matrix_sym(2, 2, "b")
-## #'    e <- A %*% A
-## #'    subs(e, A, B)
-## #' }
-## #' 
-
-
+## update_sym used in subs() function.
 update_sym <- function(sym, nms, vls, declare_symbols = TRUE) {
     if (!is.character(nms)) stop("nms must be character - use as.char() first")
     if (!is.character(vls)) stop("vls must be character - use as.char() first")
@@ -327,3 +288,67 @@ bycol <- function(x) {
 byrow <- function(x) {
     lapply(seq_len(nrow(x)), function(i) x[i,])
 }
+
+
+
+## ' Substitute into an expression (expression-friendly)
+## '
+## ' Convenience wrapper around \code{\link{subs}} for the common workflow:
+## ' start from an expression, provide a mapping of symbol names to values,
+## ' and obtain the substituted symbolic expression.
+## '
+## ' @param expr An expression (typically a \code{caracas_symbol}) in which symbols are substituted.
+## '
+## ' @param ... Substitution specification. You can use either:
+## '
+## ' \itemize{
+## '   \item named arguments, e.g. \code{subs_expr(expr, x = 2, y = 3)}, or
+## '   \item a single named list, e.g. \code{subs_expr(expr, list(x = 2, y = 3))}.
+## ' }
+## ' @param .env Optional environment used to look up values when using named arguments
+## '        that evaluate to objects (advanced usage). Default is \code{parent.frame()}.
+## '
+## ' @details
+## ' \code{subs_expr()} is intended as a user-facing convenience function.
+## ' Compared to \code{\link{subs}}, it focuses on a lightweight interface where
+## ' replacements are given as a mapping from names to values.
+## '
+## ' The function does \emph{symbolic} substitution; it does not necessarily evaluate
+## ' the full expression numerically unless the backend simplifies to a numeric result.
+## #'
+
+
+## #' @concept caracas_symbol
+## #' @export
+## subs <- function(sym, nms, vls = NULL, ...) {
+##   # implementation...
+## }
+
+
+## #' Substitute symbol for value
+## #' 
+## #' @param sym Expression
+## #' @param nms Names of symbols (see Details)
+## #' @param vls Values that `nms` is substituted with (see Details)
+## #' 
+## #' @details Two different ways to call this function is supported:
+## #' 1) Supplying `nms` as a named list and omitting `vls`. 
+## #'    If two components have the same name, the behaviour is undefined.
+## #' 2) Supplying both `nms` and `vls`
+## #' See Examples.
+## #' 
+## #' @examples 
+## #' if (has_sympy()) {
+## #'    x <- symbol('x')
+## #'    e <- 2*x^2
+## #'    e
+## #'    subs(e, "x", "2")
+## #'    subs(e, x, 2)
+## #'    subs(e, list(x = 2))
+## #'    
+## #'    A <- matrix_sym(2, 2, "a")
+## #'    B <- matrix_sym(2, 2, "b")
+## #'    e <- A %*% A
+## #'    subs(e, A, B)
+## #' }
+## #' 

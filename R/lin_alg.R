@@ -128,6 +128,7 @@ as_character_matrix <- function(x) {
 }
 
 
+
 #' Dimensions of a caracas symbol
 #' 
 #' @param x caracas symbol
@@ -135,25 +136,134 @@ as_character_matrix <- function(x) {
 #' @concept linalg
 #' 
 #' @export
+#' @export
 dim.caracas_symbol <- function(x) {
-  ensure_sympy()
-  stopifnot_symbol(x)
+    ensure_sympy()
+    stopifnot_symbol(x)
 
-  ## print(symbol_is_matrix(x))
-  # FIXME: This contract is used in dim<- setter
-  if (!symbol_is_matrix(x)) { 
-    return(NULL) 
-  }
+    
+    ## obj <- x$pyobj
+    ## if (reticulate::py_has_attr(obj, "shape")) {
+    ##     shape <- reticulate::py_to_r(obj$shape)
+    ##     if (length(shape) == 2L &&
+    ##         all(vapply(shape, is.numeric, logical(1)))) {
+    ##         return(as.integer(unlist(shape, use.names = FALSE)))
+    ##     }
+    ## }
 
-  rows <- number_rows(x$pyobj)
-  cols <- number_cols(x$pyobj)
+obj <- x$pyobj
+if (reticulate::py_has_attr(obj, "shape")) {
+    py_shape <- obj$shape
+    shape <- reticulate::py_to_r(py_shape)
 
-  return(c(rows, cols))
+    if (inherits(shape, "python.builtin.object")) {
+        shape <- list(
+            reticulate::py_get_item(py_shape, 0L),
+            reticulate::py_get_item(py_shape, 1L)
+        )
+    }
+
+    dims <- vapply(shape, as.character, character(1))
+    if (length(dims) == 2L && all(grepl("^[0-9]+$", dims))) {
+        return(as.integer(dims))
+    }
+}
+
+
+
+    
+    # The dim<- setter relies on NULL for non-matrix symbols.
+    if (!symbol_is_matrix(x))
+        return(NULL)
+
+    c(number_rows(obj), number_cols(obj))
 }
 
 
 
 
+
+
+
+#' @export
+dim.caracas_symbol <- function(x) {
+    ensure_sympy()
+    stopifnot_symbol(x)
+
+    obj <- x$pyobj
+    if (reticulate::py_has_attr(obj, "shape")) {
+        py_shape <- obj$shape
+        shape <- reticulate::py_to_r(py_shape)
+
+        if (inherits(shape, "python.builtin.object")) {
+            ndim <- as.integer(reticulate::py_to_r(py_shape$`__len__`()))
+            if (ndim != 2L)
+                return(NULL)
+
+            shape <- list(
+                reticulate::py_get_item(py_shape, 0L),
+                reticulate::py_get_item(py_shape, 1L)
+            )
+        }
+
+        if (length(shape) != 2L)
+            return(NULL)
+
+        dims <- vapply(shape, as.character, character(1))
+        if (all(grepl("^[0-9]+$", dims)))
+            return(as.integer(dims))
+    }
+
+    if (!symbol_is_matrix(x))
+        return(NULL)
+
+    c(number_rows(obj), number_cols(obj))
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+## dim.caracas_symbol <- function(x) {
+##   ensure_sympy()
+##   stopifnot_symbol(x)
+
+##   ## print(symbol_is_matrix(x))
+##   # FIXME: This contract is used in dim<- setter
+##   if (!symbol_is_matrix(x)) { 
+##     return(NULL) 
+##   }
+
+##   rows <- number_rows(x$pyobj)
+##   cols <- number_cols(x$pyobj)
+
+##   return(c(rows, cols))
+## }
+
+
+## dim.caracas_symbol <- function(x) {
+##     if (!symbol_is_matrix(x))
+##         return(NULL)
+
+##     as.integer(unlist(reticulate::py_to_r(x$pyobj$shape)))
+## }
 
 
 

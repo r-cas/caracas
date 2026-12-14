@@ -1,0 +1,176 @@
+---
+title: "98 - documents with mathematical contents"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{98 - documents with mathematical contents}  
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, 
+  comment = "#>"
+)
+```
+
+```{r, message=FALSE}
+library(caracas)
+```
+
+```{r, include = FALSE}
+inline_code <- function(x) {
+ x
+}
+
+if (!has_sympy()) {
+  # SymPy not available, so the chunks shall not be evaluated
+  knitr::opts_chunk$set(eval = FALSE)
+  
+  inline_code <- function(x) {
+    deparse(substitute(x))
+  }
+}
+```
+
+## Documents with mathematical contents
+
+Write the following in LaTeX: 
+
+
+```{r}
+def_sym(x, y)
+p <- x^2 + 3*x + 4*y + y^4
+z <- x + y
+```
+
+
+
+```{r, eval=F}
+$$ 
+p = `r tex(p)`
+$$
+```
+
+Gives 
+
+$$
+p = `r tex(p)`
+$$
+
+
+Also you need not type `$$`:
+
+```{r, eval=F}
+`r tex_eq(p)`
+```
+
+`r tex_eq(p)`
+
+
+List several mathematical objects:
+
+```{r, eval=F}
+$$
+`r tex_list("z = ", z,
+         ", \\text{ and } p = ", p)`
+$$
+```
+
+$$
+`r tex_list(
+    "z = ", z,
+    ", \\text{ and } p = ", p)`
+$$
+
+
+```{r}
+X <- matrix_sym(4, 2, "a")
+b <- vector_sym(2, "b")
+y <- vector_sym(4, "y")
+```
+
+Type:
+
+```{r, eval=F}
+$$
+X=`r tex(X)` 
+y=`r tex(y)` 
+$$
+```
+
+Gives:
+
+$$
+X=`r tex(X)` 
+y=`r tex(y)` 
+$$
+
+And so does:
+
+```{r, eval=F}
+$$
+`r tex_list("X=", X, "y=", y)` 
+$$
+```
+
+
+$$
+`r tex_list("X=", X, "y=", y)` 
+$$
+
+
+Type:
+
+```{r, eval=F}
+$$
+`r tex_list(x=list(y, "=", X, b))`
+$$
+```
+
+
+Gives:
+
+$$
+`r tex_list(x=list(y, "=", X, b))`
+$$
+
+
+Aligning mathematical objects
+
+\begin{align}
+X &= `r tex(X)` \\
+y &= `r tex(y)`
+\end{align}
+
+
+
+$$
+`r tex_align(list(
+    list("X", X),
+    list("y", y))
+    )`
+$$
+
+
+
+<!-- ```{r,eval=F} -->
+
+
+<!-- tex_list("X=", X) -->
+<!-- tex_list(y, "=", X, b) -->
+<!-- tex_list(x=list(y, "=", X, b)) -->
+<!-- tex_eq(X) -->
+<!-- tex_align(list(list("X", X))) -->
+<!-- tex_align(list(list("X", X), list("b", b))) -->
+<!-- M <- iris[1:3, 1:2] -->
+<!-- tex_list(M, "+", M, "=", M + M) -->
+<!-- tex_list(x=list(M, "+", M, "=", M + M)) -->
+<!-- ``` -->
+
+
+
+---
+
+
+

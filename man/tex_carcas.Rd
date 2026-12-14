@@ -12,6 +12,8 @@ tex_list(..., x = NULL, zero_as_dot = FALSE, matstr = NULL)
 tex_align(x, zero_as_dot = FALSE, nonumber = TRUE)
 
 tex_eq(x, name = NULL, rel = "=", zero_as_dot = FALSE)
+
+tex_eq(x, name = NULL, rel = "=", zero_as_dot = FALSE)
 }
 \arguments{
 \item{\dots}{Objects to be put in tex for. Can be \code{caracas_symbol}s
@@ -26,8 +28,14 @@ e.g. \code{pmatrix}.  If vector of length two, the second element is
 an optional argument.}
 
 \item{nonumber}{If \code{TRUE}, add \verb{\\nonumber} to the end of each line}
+
+\item{name}{Name of the equation}
+
+\item{rel}{Relation symbol}
 }
 \value{
+latex string
+
 latex string
 
 latex string

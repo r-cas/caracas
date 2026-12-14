@@ -48,4 +48,4 @@ kronecker(X3, Y)
 }
 
 }
-\concept{linalg}
+\concept{lin_alg_advanced}

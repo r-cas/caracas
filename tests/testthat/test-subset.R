@@ -32,9 +32,10 @@ test_that("set", {
   B <- as_sym(A)
   
   Amod <- A
-  Amod[2, 2] <- "x"
   Bmod <- B
+  Amod[2, 2] <- "x"
   Bmod[2, 2] <- "x"
+  
   expect_equal(as.character(Bmod), as.character(as_sym(Amod)))
   
   Amod <- A

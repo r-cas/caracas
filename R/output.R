@@ -256,22 +256,6 @@ tex.caracas_symbol <- function(x, zero_as_dot = FALSE, matstr = NULL, ...) {
 }
 
 
-    ## if (!is.null(x$pyobj)) {
-    ##   py <- get_py()
-    ##   o <- reticulate::py_capture_output(py$print_caracas_latex(x$pyobj))
-    ##   return(o)
-    ## }
-
-
-## `r tex_align(
-##     list(list("G", G_),
-##          list("R", R_),
-##          list("ZGZ^\\top", ZGZt_),
-##          list("V", V_),
-##          list("detV", detV_)
-##          ),
-##     zero_as_dot=T)`
-
 
 #' Export caracas objects to TeX
 #' @name tex_caracas
@@ -395,7 +379,13 @@ tex_eq <- function(x, zero_as_dot = FALSE){
                 )
     return(out)
 }
-
+#' @param name Name of the equation
+#' @param rel Relation symbol
+#' @param zero_as_dot Print zero as dots
+#' @return latex string
+#' @author Søren Højsgaard
+#' @rdname tex_carcas
+#' @export
 tex_eq <- function(x, name=NULL, rel="=", zero_as_dot = FALSE){
 
     if (!is.null(name)){
@@ -424,13 +414,26 @@ tex_eq <- function(x, name=NULL, rel="=", zero_as_dot = FALSE){
 #' @param \dots not used
 #'
 #' @concept output
-#'
+#' @examples
+#' 
+#' a <- as_sym("a")
+#' as.character(a)
+#' S <- matrix_sym_symmetric(3, "s")
+#' as.character(S)
+#' 
 #' @export
 as.character.caracas_symbol <- function(x, replace_I = TRUE, ...) {
-  y <- as.character(x$pyobj)
-  y <- python_strings_to_r(y, replace_I = replace_I)
-  return(y)
+    y <- as.character(x$pyobj)
+    y <- python_strings_to_r(y, replace_I = replace_I)
+    return(y)
 }
+
+## .py_to_character <- function(x, replace_I = TRUE) {
+##   y <- as.character(x$pyobj)
+##   python_strings_to_r(y, replace_I = replace_I)
+## }
+
+
 
 
 #' Dump latex representation of sympy object.
@@ -440,7 +443,8 @@ as.character.caracas_symbol <- function(x, replace_I = TRUE, ...) {
 #' @param x An object that can be put in latex format with caracas' tex() 
 #'          function or a character string with tex code (in math mode).
 #' @return Nothing, but a .tex file and a .pdf file is generated.
-#' 
+#'
+#' @name tex_show
 #' @examples
 #' if (has_sympy()) {
 #' S <- matrix_sym_symmetric(3, "s")
@@ -454,7 +458,7 @@ as.character.caracas_symbol <- function(x, replace_I = TRUE, ...) {
 #' @concept output
 #' 
 #' @export
-texshow <- function(x){#, name="obj"){
+texshow <- function(x){
   if (!requireNamespace("tinytex", quietly = TRUE) ||
       !requireNamespace("magick", quietly = TRUE) ||
       !requireNamespace("pdftools", quietly = TRUE) ||
@@ -462,7 +466,7 @@ texshow <- function(x){#, name="obj"){
     stop("This function requires tinytex, magick, and pdftools packages")
   }
   
-  tex_name <- paste0(tempfile(), ".tex") #paste0("_dump_", name, ".tex", collapes="")    
+  tex_name <- paste0(tempfile(), ".tex")
   s1 <- c("\\documentclass{article}",
           "\\pagestyle{empty}",
           "\\usepackage{amsmath}", 
@@ -494,3 +498,8 @@ texshow <- function(x){#, name="obj"){
   
   return(invisible(NULL))
 }
+
+
+#' @rdname tex_show
+#' @export
+tex_show <- texshow

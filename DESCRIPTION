@@ -1,5 +1,5 @@
 Package: caracas
-Version: 2.1.2.9004
+Version: 2.1.2.9011
 Title: Computer Algebra
 Authors@R: c(
     person(given = "Mikkel Meyer", family = "Andersen",
@@ -19,7 +19,6 @@ Imports:
   reticulate (>= 1.14),
   Matrix,
   doBy (>= 4.6.15),
-  MASS,
   blockmatrix
 Suggests:
   Ryacas,
@@ -37,5 +36,5 @@ SystemRequirements: Python (>= 3.6.0)
 URL: https://github.com/r-cas/caracas, https://r-cas.github.io/caracas/
 BugReports: https://github.com/r-cas/caracas/issues
 Roxygen: list(markdown = TRUE, roclets = c("rd", "collate", "namespace"))
-RoxygenNote: 7.3.3
 VignetteBuilder: knitr
+Config/roxygen2/version: 8.1.1

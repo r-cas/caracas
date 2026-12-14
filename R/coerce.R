@@ -57,6 +57,25 @@ symbol_is_matrix <- function(x) {
   grepl("^Matrix\\(\\[", z)
 }
 
+
+
+symbol_is_matrix <- function(x) {
+    if (inherits(x, "caracas_symbol")) {
+        return(isTRUE(reticulate::py_to_r(x$pyobj$is_Matrix)))
+    }
+
+    if (is.character(x) && length(x) == 1L) {
+        return(grepl("^Matrix\\(", x))
+    }
+
+    FALSE
+}
+
+
+
+
+
+
 #' Ask if type of caracas symbol is of a requested type
 #'
 #' @param x An object, a caracas object is expected

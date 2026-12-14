@@ -21,8 +21,6 @@ Matrix multiplication
 Matrix multiplication
 }
 \seealso{
-\code{\link[base:matmult]{base::\%*\%()}}
-
-\code{\link[base:matmult]{base::\%*\%()}}
+\code{\link[base:\%*\%]{base::\%*\%()}}
 }
 \concept{linalg}

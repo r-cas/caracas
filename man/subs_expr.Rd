@@ -21,19 +21,16 @@ Convenience wrapper for symbolic substitution in \code{caracas_symbol} objects.
 }
 \examples{
 if (has_sympy()) {
-  x <- symbol("x"); y <- symbol("y")
+  def_sym(x, y)
+  #x <- symbol("x")
+  #y <- symbol("y")
   e <- (x + 1)^2 + y
 
   # Named arguments:
-  subs_expr(e, x = 2)
-
-  # Named list:
+  subs_expr(e, x, 2)
+  subs_expr(e, list(x = 2))
   subs_expr(e, list(x = 2, y = 10))
 
-  # Works with matrices too:
-  A <- matrix_sym(2, 2, "a")
-  B <- matrix_sym(2, 2, "b")
-  subs_expr(A \%*\% A, A = B)
 }
 
 }

@@ -16,4 +16,12 @@
 \description{
 Convert symbol to character
 }
+\examples{
+
+a <- as_sym("a")
+as.character(a)
+S <- matrix_sym_symmetric(3, "s")
+as.character(S)
+
+}
 \concept{output}
